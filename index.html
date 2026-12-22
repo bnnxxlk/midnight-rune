@@ -883,6 +883,35 @@ body[data-chapter="2"] .chibi-finale .hero-heading .final-signature{margin:17px 
 /* An empty status should not take space on the rune puzzle until a hint or success message is present. */
 body[data-chapter] .app[data-kind="rings"] .status:empty{display:none!important}
 
+/*
+  iOS standalone WebKit may expose a viewport ~62 points shorter than screen.height.
+  The native remainder can inherit the root color but cannot be reliably painted with
+  interactive web content. Do not move controls below the measured viewport.
+  Match the lower end of the actual illustration to the native root color.
+*/
+html[data-edge-blend="true"],
+html[data-edge-blend="true"] body[data-chapter]{
+ background:var(--page-background)!important;
+}
+html[data-edge-blend="true"] body[data-chapter] .app{
+ box-shadow:none!important;
+}
+html[data-edge-blend="true"] body[data-chapter] .app .scene-back::after{
+ content:"";
+ position:absolute;
+ left:0;right:0;bottom:0;
+ height:var(--edge-blend-depth,124px);
+ pointer-events:none;
+ background:linear-gradient(to bottom,
+  transparent 0%,
+  var(--page-background) 93%,
+  var(--page-background) 100%);
+}
+html[data-edge-blend="true"] body[data-chapter] .noise{
+ -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);
+ mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);
+}
+
 </style>
 </head>
 <body data-chapter="0"><div id="app" class="app"></div>
@@ -1078,9 +1107,17 @@ function status(t,ok=true){let x=$('#status');if(x){x.textContent=t;x.className=
 function icon(i,cls=''){return '<span aria-hidden="true" class="game-icon '+cls+'" style="background-position:'+(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>'}
 const relIcons=[0,2,5,10,11,4,14,15,12];
 function updateViewport(){
- const colors=['#d5e7ee','#f0dfd9','#121d24'];
- const hue=colors[state.chapter]||colors[0];document.documentElement.style.setProperty('--page-background',hue);
- if(navigator.standalone===true)document.documentElement.dataset.installed='true';
+ const root=document.documentElement;
+ const standalone=navigator.standalone===true||window.matchMedia?.('(display-mode: standalone)')?.matches===true;
+ const appleMobile=navigator.standalone===true||/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const edgeBlend=standalone&&appleMobile;
+ const nativeGap=Math.max(0,(window.screen?.height||0)-(window.innerHeight||0));
+ // The reserve is outside WebKit's usable viewport. Blend color rather than enlarge the controls into a clipped area.
+ const colors=edgeBlend?['#a8c0ce','#d7bbc5','#121d24']:['#d5e7ee','#f0dfd9','#121d24'];
+ const hue=colors[state.chapter]||colors[0];root.style.setProperty('--page-background',hue);
+ root.dataset.edgeBlend=String(edgeBlend);
+ root.style.setProperty('--edge-blend-depth',Math.round(Math.max(100,Math.min(170,nativeGap+65)))+'px');
+ if(edgeBlend)root.dataset.installed='true';
  const height=app.getBoundingClientRect().height||window.innerHeight;
  if(height>0)document.documentElement.style.setProperty('--viewport',height+'px');
  const meta=document.querySelector?.('meta[name="theme-color"]');if(meta)meta.setAttribute('content',hue);
