@@ -759,7 +759,7 @@ body[data-chapter] .relic-slot .chest-art{display:block;width:min(100%,108px)!im
 body[data-chapter] .reward-figure{display:block;aspect-ratio:1 / 1!important;flex:0 0 auto;overflow:hidden}
 body[data-chapter] .reward-figure .chest-art{display:block;position:absolute;inset:0;width:100%!important;height:100%!important;aspect-ratio:1 / 1!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important}
 body[data-chapter] .chest-art.c0{background-image:url('assets/chest-0-0.webp')!important}
-body[data-chapter] .chest-art.c1{background-image:url('assets/chest-1-0.webp')!important}
+body[data-chapter] .chest-art.c1{background-image:url('assets/chest-1-0-v12.webp')!important}
 body[data-chapter] .chest-art.c2{background-image:url('assets/chest-2-0.webp')!important}
 body[data-chapter] :is(.relic-slot.open,.reward-figure) .chest-art.c0{background-image:url('assets/chest-0-1.webp')!important}
 body[data-chapter] :is(.relic-slot.open,.reward-figure) .chest-art.c1{background-image:url('assets/chest-1-1.webp')!important}
@@ -858,6 +858,31 @@ body[data-chapter="2"] .app[data-page="home"] .scene-back{background-image:linea
 .chibi-finale .story-actions button{flex:1}
 .chibi-finale #finish-quest{width:100%;flex-shrink:0}
 
+/* The installed app fills the entire fixed viewport; the background reaches the system inset, not a white spacer. */
+html{height:100%;min-height:100%;background-color:var(--page-background)!important}
+body[data-chapter]{position:fixed;inset:0;height:auto!important;min-height:0!important;background-color:var(--page-background)!important;overflow:hidden}
+body[data-chapter] .app{top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0 auto!important;max-width:480px!important}
+@supports(height:100dvh){
+ html:not([data-installed="true"]) body[data-chapter] .app{height:100dvh!important;bottom:auto!important}
+}
+@media(display-mode:standalone){
+ html body[data-chapter] .app{height:auto!important;bottom:0!important}
+}
+body[data-chapter] .wrap{height:100%!important;min-height:0!important}
+body[data-chapter] .screen{flex:1 1 0;min-height:0}
+body[data-chapter] .app[data-page="task"] .content{flex:1 1 auto}
+body[data-chapter] .relic-slot .chest-art.c1{background-image:url('assets/chest-1-0-v12.webp')!important}
+body[data-chapter] .relic-slot.open .chest-art.c1{background-image:url('assets/chest-1-1.webp')!important}
+/* Reserve the full remaining space for the scene, rather than centering a short block on the tall display. */
+body[data-chapter="2"] .chibi-finale{flex:1 0 auto;min-height:100%;height:auto;justify-content:flex-start;gap:9px}
+body[data-chapter="2"] .chibi-stage{flex:1 1 275px;min-height:190px;max-height:none!important}
+body[data-chapter="2"] .chibi-finale .story-actions{margin-top:0;flex:0 0 auto}
+body[data-chapter="2"] .chibi-finale .hero-heading{flex-shrink:0;padding:14px 12px!important}
+body[data-chapter="2"] .chibi-finale .hero-heading .final-signature{margin:17px 0 2px!important;padding-top:1px;line-height:1.3!important;letter-spacing:.11em}
+@media(max-height:760px){body[data-chapter="2"] .chibi-stage{flex-basis:190px;min-height:156px}body[data-chapter="2"] .chibi-finale .hero-heading{padding:10px 12px!important}body[data-chapter="2"] .chibi-finale .hero-heading .final-signature{margin-top:12px!important}}
+/* An empty status should not take space on the rune puzzle until a hint or success message is present. */
+body[data-chapter] .app[data-kind="rings"] .status:empty{display:none!important}
+
 </style>
 </head>
 <body data-chapter="0"><div id="app" class="app"></div>
@@ -881,7 +906,7 @@ const TASKS=[
 ];
 // Only approved quotes; the original chat export is never bundled.
 const QUOTES=[{"text": "«то есть окунаю в сметанку, и потом заесть халапеньо»", "author": 1}, {"text": "«ты вайбкожерством занимайся ахах»", "author": 1}, {"text": "«мирешкинс решил заняться спортом»", "author": 0}, {"text": "«пью редбулл кокошки и ем конфетки кокошки»", "author": 0}, {"text": "«я вообще то вхожу в топ 673 человека по уровлю интелекта»", "author": 1}, {"text": "«можно теперь петушиную прядь убрать и челку сделать»", "author": 0}, {"text": "«блестяшка во вкусняшка»", "author": 1}, {"text": "«и еще это была вселенная киберпанка так что у меня как будто была бабка начальница»", "author": 0}];
-const SAVE='misha-winter-v11';
+const SAVE='misha-winter-v12';
 const initial=()=>({page:'start',chapter:0,task:0,earned:0,muted:false,ambience:true,sfx:true,fxMode:'native',haptics:true,rhythmOffset:0});
 let state=initial();try{let s=JSON.parse(localStorage.getItem(SAVE));if(s&&['start','intro','task','reward','finish','home'].includes(s.page)&&Number.isInteger(s.chapter)&&s.chapter>=0&&s.chapter<3&&Number.isInteger(s.task)&&s.task>=0&&s.task<9&&Number.isInteger(s.earned)&&s.earned>=0&&s.earned<=9)state={...initial(),...s}}catch(e){}
 const app=document.getElementById('app');let cleanup=()=>{},audio=null;
@@ -1055,12 +1080,15 @@ const relIcons=[0,2,5,10,11,4,14,15,12];
 function updateViewport(){
  const colors=['#d5e7ee','#f0dfd9','#121d24'];
  const hue=colors[state.chapter]||colors[0];document.documentElement.style.setProperty('--page-background',hue);
+ if(navigator.standalone===true)document.documentElement.dataset.installed='true';
+ const height=app.getBoundingClientRect().height||window.innerHeight;
+ if(height>0)document.documentElement.style.setProperty('--viewport',height+'px');
  const meta=document.querySelector?.('meta[name="theme-color"]');if(meta)meta.setAttribute('content',hue);
 }
-window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);updateViewport();
+window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.addEventListener('orientationchange',updateViewport);if(typeof ResizeObserver==='function')new ResizeObserver(updateViewport).observe(app);updateViewport();
 function render(){
  try{cleanup()}catch(e){console.warn('cleanup',e)}cleanup=()=>{};
- diagnosticActive=false;rhythmActive=false;document.body.dataset.chapter=String(state.chapter);app.dataset.page=state.page;updateViewport();
+ diagnosticActive=false;rhythmActive=false;document.body.dataset.chapter=String(state.chapter);app.dataset.page=state.page;app.dataset.kind=state.page==='task'?TASKS[state.task].kind:'';updateViewport();
  // Reuse the scene and frame between screens instead of rebuilding background nodes.
  if(!$('#screen'))app.innerHTML='<div class="scene-back"></div><div class="noise"></div><div class="wrap"><header class="mast"><div class="wordmark"></div><div class="top-actions"></div></header><div class="journey"></div><main class="screen" id="screen"></main></div>';
  $$('.modal-bg,.toast,.battle-fx').forEach(x=>x.remove());$('.wrap').classList.remove('battle-shake');
@@ -1095,8 +1123,8 @@ function finish(){
  const screen=$('#screen');
  const stage=()=>'<div class="chibi-stage" role="img" aria-label="Чиби Миша и Алиса встречаются под снегом, рядом два котика"><span class="winter-moon"></span><span class="winter-pine pine-l"></span><span class="winter-pine pine-r"></span><div class="winter-hill"></div><div class="fairy-lights">'+Array.from({length:10},(_,i)=>'<i style="--d:'+(-i*.19)+'s"></i>').join('')+'</div>'+Array.from({length:7},(_,i)=>'<span class="spark" style="--x:'+(8+i*14)+'%;--y:'+(16+(i*19)%28)+'%;--d:'+(-i*.23)+'s">✦</span>').join('')+'<div class="chibi chibi-misha"></div><div class="chibi chibi-alisa"></div><div class="chibi chibi-cats"></div><span class="heart h1" style="--d:3.2s">♥</span><span class="heart h2" style="--d:3.7s">♥</span><span class="heart h3" style="--d:4.15s">♥</span>'+Array.from({length:33},(_,i)=>'<i class="flake" style="--x:'+((i*37+7)%100)+'%;--sz:'+(2+i%4)+'px;--speed:'+(4.5+i%5*.6)+'s;--d:'+(-i*.37)+'s"></i>').join('')+'</div>';
  function draw(){
-  screen.innerHTML='<div class="chibi-finale">'+stage()+'<div class="hero-heading"><h1 class="title">С Новым годом,<br>Миша!</h1>'+ornament()+'<p class="desc">Спасибо за все наши совместные приключения. Люблю тебя. Пусть в новом году будет еще больше наших маленьких и больших побед.</p><div class="eyebrow" style="margin:9px 0 0">Твоя Алиса ♡</div></div><div class="story-actions"><button class="secondary" id="replay">Повторить анимацию</button><button class="main-btn" id="final-bag">Инвентарь</button></div>'+(state.page==='finish'?'<button class="main-btn" id="finish-quest">Закончить</button>':'')+'</div>';
-  $('#final-bag').onclick=inventory;$('#replay').onclick=draw;const finishBtn=$('#finish-quest');if(finishBtn)finishBtn.onclick=()=>{state.chapter=2;state.task=8;state.earned=9;nav('home')};
+  screen.innerHTML='<div class="chibi-finale">'+stage()+'<div class="hero-heading"><h1 class="title">С Новым годом,<br>Миша!</h1>'+ornament()+'<p class="desc">Спасибо за все наши совместные приключения. Люблю тебя. Пусть в новом году будет еще больше наших маленьких и больших побед.</p><div class="eyebrow final-signature">Твоя Алиса ♡</div></div><div class="story-actions"><button class="secondary" id="replay">Повторить анимацию</button><button class="main-btn" id="final-bag">Инвентарь</button></div>'+'</div>';
+  $('#final-bag').onclick=inventory;$('#replay').onclick=draw;
  }
  draw();
 }
@@ -1131,11 +1159,11 @@ function memory(){
 }
 function rings(){
  const initialPos=[5,3,4],links=[[1,-1],[2,-1],[0,1]];
- let pos=[...initialPos],drag=null,history=[],wasSolved=false,hint=0;
+ let pos=[...initialPos],drag=null,history=[],wasSolved=false;
  const c=$('#content');
  c.innerHTML='<div class="seal-wheel" id="seal-wheel" aria-label="Соединенные круги: перетяни любое кольцо"><div class="target-north">▼</div><div class="ring r0"><div class="ring-mark">'+icon(2)+'</div></div><div class="ring r1"><div class="ring-mark">'+icon(1)+'</div></div><div class="ring r2"><div class="ring-mark">'+icon(3)+'</div></div><div class="seal-center">'+icon(11)+'</div></div><div class="ring-actions">'+[[icon(2),'Геймпад'],[icon(1),'Перчик'],[icon(3),'Котик']].map((x,i)=>'<div style="text-align:center"><div style="line-height:1;color:var(--gold);margin-bottom:3px">'+x[0]+'</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px"><button data-ring="'+i+'" data-step="-1" aria-label="'+x[1]+' против часовой">↶</button><button data-ring="'+i+'" data-step="1" aria-label="'+x[1]+' по часовой">↷</button></div></div>').join('')+'</div><div class="meter"><span>Совпадения <b id="aligned">0/3</b></span><span id="ring-moves">Ходы: 0</span></div><div class="status" id="status"></div><button class="main-btn" id="ring-next" disabled>Открыть печать</button><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="secondary" id="ring-undo">Отменить ход</button><button class="secondary" id="ring-hint">Подсказка</button></div>';
  const wheel=$('#seal-wheel');
- function update(){pos.forEach((v,i)=>$('.r'+i).style.transform='rotate('+(v*45)+'deg)');let n=pos.filter(x=>x%8===0).length;$('#aligned').textContent=n+'/3';$('#ring-moves').textContent='Ходы: '+history.length;$('#ring-next').disabled=n!==3;$('#ring-undo').disabled=!history.length;if(n===3){status('Все три руны совмещены.');if(!wasSolved)chime();wasSolved=true;}else{wasSolved=false;status('Поворот одного круга тянет за собой другой.');}}
+ function update(){pos.forEach((v,i)=>$('.r'+i).style.transform='rotate('+(v*45)+'deg)');let n=pos.filter(x=>x%8===0).length;$('#aligned').textContent=n+'/3';$('#ring-moves').textContent='Ходы: '+history.length;$('#ring-next').disabled=n!==3;$('#ring-undo').disabled=!history.length;if(n===3){status('Все три руны совмещены.');if(!wasSolved)chime();wasSolved=true;}else{wasSolved=false;status('');}}
  function apply(i,steps,record=true){if(!steps)return;const [j,sign]=links[i];pos[i]+=steps;pos[j]+=sign*steps;if(record)history.push([i,steps]);sfx('ring',i);update()}
  function polar(e){let r=wheel.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return {radius:Math.hypot(x,y)/Math.min(r.width,r.height),angle:Math.atan2(y,x)}}
  function release(e,cancelled=false){if(!drag||e.pointerId!==drag.id)return;let d=drag;drag=null;$('.r'+d.ring).classList.remove('dragging-ring');$('.r'+links[d.ring][0]).classList.remove('dragging-ring');wheel.classList.remove('grabbing');if(!cancelled){let steps=d.moved?Math.round(d.delta/(Math.PI/4)):1;if(steps)apply(d.ring,steps);else update()}else update();try{if(wheel.hasPointerCapture?.(e.pointerId))wheel.releasePointerCapture(e.pointerId)}catch(_){}}
@@ -1144,7 +1172,7 @@ function rings(){
  wheel.onpointerup=e=>release(e);wheel.onpointercancel=e=>release(e,true);wheel.onlostpointercapture=e=>{if(drag)release(e,true)};
  $$('.ring-actions button').forEach(b=>b.onclick=()=>{if(!drag)apply(+b.dataset.ring,+b.dataset.step)});
  $('#ring-undo').onclick=()=>{if(drag)return;let h=history.pop();if(h)apply(h[0],-h[1],false);else update()};
- $('#ring-hint').onclick=()=>{hint++;if(hint===1)status('Геймпад и перчик уводят соседей в противоположную сторону. Котик ведет геймпад за собой.');else if(hint===2)status('Попробуй сначала вернуть круги к начальному положению кнопкой отмены, а потом рассчитать совместные повороты.');else{let best=null;for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)for(let d=-4;d<=4;d++){if((pos[0]+a+d)%8===0&&(pos[1]-a+b)%8===0&&(pos[2]-b+d)%8===0){let s=Math.abs(a)+Math.abs(b)+Math.abs(d);if(!best||s<best.s)best={v:[a,b,d],s}}}let i=best?.v.findIndex(x=>x!==0);if(i===undefined||i<0)status('Все готово.');else status('Следующий полезный ход: '+['геймпад','перчик','котик'][i]+' '+(best.v[i]>0?'по часовой':'против часовой')+' ↻') }};
+ $('#ring-hint').onclick=()=>{let best=null;for(let a=-4;a<=4;a++)for(let b=-4;b<=4;b++)for(let d=-4;d<=4;d++){if((pos[0]+a+d)%8===0&&(pos[1]-a+b)%8===0&&(pos[2]-b+d)%8===0){let s=Math.abs(a)+Math.abs(b)+Math.abs(d);if(!best||s<best.s)best={v:[a,b,d],s}}}let i=best?.v.findIndex(x=>x!==0);if(i===undefined||i<0)status('Все готово.');else status('Следующий полезный ход: '+['геймпад','перчик','котик'][i]+' '+(best.v[i]>0?'по часовой':'против часовой')+' ↻') };
  $('#ring-next').onclick=complete;update();
 }
 function quotes(){let list=[...QUOTES];for(let i=list.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}let n=0,locked=false;function draw(){locked=false;let q=list[n];$('#content').innerHTML='<div class="meter"><span>Воспоминание</span><b>'+(n+1)+'/'+QUOTES.length+'</b></div><div class="panel quote"><div><p>'+esc(q.text)+'</p></div></div><div class="choice-pair"><button class="choice" data-who="0"><b>'+icon(10)+'</b>Алиса</button><button class="choice" data-who="1"><b>'+icon(2)+'</b>Миша</button></div><div class="status" id="status"></div><button class="main-btn" id="quote-next" disabled>Дальше</button>';
@@ -1207,7 +1235,7 @@ function maze(){
  let x=1,y=1,keys=new Set,seen=new Set,moves=0,won=false,swipe=null,reveal=false,hold=0,held=0;
  $('#content').innerHTML='<div class="meter"><span>Печати <b id="maze-key">0/2</b></span><span id="moves">0 шагов</span></div><div class="game-frame maze" id="maze"></div><div class="arrows"><button data-dir="0,-1" aria-label="Вверх">↑</button><button data-dir="-1,0" aria-label="Влево">←</button><button data-dir="0,1" aria-label="Вниз">↓</button><button data-dir="1,0" aria-label="Вправо">→</button></div><div class="status" id="status">Две печати спрятаны в разных тупиках. Выход откроется после сбора обеих.</div><button class="main-btn" id="maze-next" disabled>Выйти из лабиринта</button><button class="subtle" id="maze-map">Показать полную карту</button>';
  function draw(){for(let j=0;j<13;j++)for(let i=0;i<13;i++)if(Math.abs(i-x)+Math.abs(j-y)<=3)seen.add(i+','+j);$('#maze').innerHTML=map.map((row,j)=>[...row].map((v,i)=>{let visible=reveal||seen.has(i+','+j), cls='cell'+(!visible?' fog':v==='#'?' wall':v==='E'?' exit':(v==='A'||v==='B')&&!keys.has(v)?' key':'')+(i===x&&j===y?' player':'');let symbol=i===x&&j===y?'✦':!visible?'':(v==='A'||v==='B')&&!keys.has(v)?'ᛞ':v==='E'?'◇':'';return '<div class="'+cls+'" data-xy="'+i+','+j+'">'+symbol+'</div>'}).join('')).join('')}
- function move(dx,dy){if(won)return;let nx=x+dx,ny=y+dy;if(!map[ny]||map[ny][nx]==='#'||!map[ny][nx]){sfx('wall');return;}x=nx;y=ny;moves++;$('#moves').textContent=moves+' шагов';const v=map[y][x];if((v==='A'||v==='B')&&!keys.has(v)){keys.add(v);$('#maze-key').textContent=keys.size+'/2';status(keys.size===2?'Обе печати найдены. Ищи выход.':'Найдена первая руна. Впереди еще одна.');sfx('seal')}else sfx('step');if(v==='E'){if(keys.size===2){won=true;$('#maze-next').disabled=false;status('Из лабиринта найден выход.');chime();stopHold()}else status('Врата запечатаны. Нужно найти обе руны.',false)}draw()}
+ function move(dx,dy){if(won)return;let nx=x+dx,ny=y+dy;if(!map[ny]||map[ny][nx]==='#'||!map[ny][nx]){return;}x=nx;y=ny;moves++;$('#moves').textContent=moves+' шагов';const v=map[y][x];if((v==='A'||v==='B')&&!keys.has(v)){keys.add(v);$('#maze-key').textContent=keys.size+'/2';status(keys.size===2?'Обе печати найдены. Ищи выход.':'Найдена первая руна. Впереди еще одна.');}if(v==='E'){if(keys.size===2){won=true;$('#maze-next').disabled=false;status('Из лабиринта найден выход.');stopHold()}else status('Врата запечатаны. Нужно найти обе руны.',false)}draw()}
  function stopHold(){clearTimeout(hold);clearInterval(held);hold=held=0}
  $$('.arrows button').forEach(b=>{let [dx,dy]=b.dataset.dir.split(',').map(Number);b.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();b.setPointerCapture?.(e.pointerId);stopHold();move(dx,dy);hold=setTimeout(()=>{held=setInterval(()=>move(dx,dy),145)},330)};b.onpointerup=stopHold;b.onpointercancel=stopHold;b.onlostpointercapture=stopHold;b.onclick=e=>{if(e.detail===0)move(dx,dy)}});
  let board=$('#maze');board.onpointerdown=e=>{swipe={x:e.clientX,y:e.clientY,target:e.target.closest('[data-xy]')?.dataset.xy};board.setPointerCapture?.(e.pointerId)};board.onpointerup=e=>{if(!swipe)return;let dx=e.clientX-swipe.x,dy=e.clientY-swipe.y,p=swipe;swipe=null;if(Math.max(Math.abs(dx),Math.abs(dy))<18){if(p.target){let [a,b]=p.target.split(',').map(Number);if(Math.abs(a-x)+Math.abs(b-y)===1)move(a-x,b-y)}return}if(Math.abs(dx)>Math.abs(dy))move(Math.sign(dx),0);else move(0,Math.sign(dy))};board.onpointercancel=()=>{swipe=null};
