@@ -829,6 +829,35 @@ body[data-chapter="1"] .app[data-page="intro"] .intro-art-space{background:none!
 @media(max-height:760px){body[data-chapter="1"] .app[data-page="intro"] .intro-art-space{min-height:126px!important}}
 #fx-status{min-height:1.2em;margin:2px 0 7px;font-size:11px;line-height:1.3}
 
+/* Dynamic viewport instead of a fixed device height: fill the browser or installed web app. */
+:root{--viewport:100vh;--page-background:#d5e7ee}
+@supports(height:100dvh){:root{--viewport:100dvh}}
+html{height:100%;min-height:100%;background:var(--page-background)!important;overscroll-behavior:none}
+body[data-chapter]{height:var(--viewport)!important;min-height:var(--viewport)!important;width:100%;margin:0;background:var(--page-background)!important;overflow:hidden}
+body[data-chapter] .app{position:fixed!important;top:0;left:0;right:0;bottom:auto;margin:0 auto;width:100%;height:var(--viewport)!important;max-width:480px!important;min-height:0!important;overflow:hidden!important}
+body[data-chapter] .wrap{height:100%!important;min-height:0!important;padding-top:calc(env(safe-area-inset-top,0px) + 10px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 11px)!important}
+@media(max-height:760px){body[data-chapter] .wrap{padding-top:calc(env(safe-area-inset-top,0px) + 4px)!important;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 5px)!important}}
+/* No colored squares, borders, or old decorative overlays behind any of the transparent chest sprites. */
+body[data-chapter] .reliquaries .relic-slot,body[data-chapter] .reward-figure{
+ background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;
+ backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow:visible!important;
+}
+body[data-chapter] .relic-slot::before,body[data-chapter] .relic-slot::after,
+body[data-chapter] .reward-figure::before,body[data-chapter] .reward-figure::after{display:none!important}
+body[data-chapter] .chest-art{background-color:transparent!important;border:none!important;outline:none!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;image-rendering:auto!important}
+body[data-chapter] .relic-slot > span{background:var(--glass-soft);border-radius:8px;padding:3px 6px;line-height:1.15}
+body[data-chapter] .reward-figure .chest-art{filter:drop-shadow(0 8px 11px #14141a45)!important}
+body[data-chapter] .relic-slot .chest-art{filter:drop-shadow(0 4px 5px #11182535)!important}
+body[data-chapter] .relic-slot.lock .chest-art{filter:saturate(.7) brightness(.93) drop-shadow(0 4px 5px #11182535)!important}
+/* Independent poses prevent edge bleeding from the neighboring frame. */
+body[data-chapter="2"] .hero-character{background:url('assets/hero-idle.webp') center / contain no-repeat!important}
+body[data-chapter="2"] .hero-piece.strike .hero-character{background-image:url('assets/hero-strike.webp')!important;background-position:center!important}
+body[data-chapter="2"] .hero-piece{border:0!important;background:none!important;box-shadow:none!important}
+body[data-chapter="2"] .app[data-page="home"] .scene-back{background-image:linear-gradient(180deg,var(--veil-top),var(--veil-bottom)),var(--scene)!important;background-position:center 55%!important}
+.chibi-finale .story-actions{gap:8px}
+.chibi-finale .story-actions button{flex:1}
+.chibi-finale #finish-quest{width:100%;flex-shrink:0}
+
 </style>
 </head>
 <body data-chapter="0"><div id="app" class="app"></div>
@@ -852,9 +881,9 @@ const TASKS=[
 ];
 // Only approved quotes; the original chat export is never bundled.
 const QUOTES=[{"text": "«то есть окунаю в сметанку, и потом заесть халапеньо»", "author": 1}, {"text": "«ты вайбкожерством занимайся ахах»", "author": 1}, {"text": "«мирешкинс решил заняться спортом»", "author": 0}, {"text": "«пью редбулл кокошки и ем конфетки кокошки»", "author": 0}, {"text": "«я вообще то вхожу в топ 673 человека по уровлю интелекта»", "author": 1}, {"text": "«можно теперь петушиную прядь убрать и челку сделать»", "author": 0}, {"text": "«блестяшка во вкусняшка»", "author": 1}, {"text": "«и еще это была вселенная киберпанка так что у меня как будто была бабка начальница»", "author": 0}];
-const SAVE='misha-winter-v10';
-const initial=()=>({page:'start',chapter:0,task:0,earned:0,muted:false,ambience:true,sfx:true,fxMode:'native',haptics:true,dev:true,rhythmOffset:0});
-let state=initial();try{let s=JSON.parse(localStorage.getItem(SAVE));if(s&&['start','intro','task','reward','finish'].includes(s.page)&&Number.isInteger(s.chapter)&&s.chapter>=0&&s.chapter<3&&Number.isInteger(s.task)&&s.task>=0&&s.task<9&&Number.isInteger(s.earned)&&s.earned>=0&&s.earned<=9)state={...initial(),...s}}catch(e){}
+const SAVE='misha-winter-v11';
+const initial=()=>({page:'start',chapter:0,task:0,earned:0,muted:false,ambience:true,sfx:true,fxMode:'native',haptics:true,rhythmOffset:0});
+let state=initial();try{let s=JSON.parse(localStorage.getItem(SAVE));if(s&&['start','intro','task','reward','finish','home'].includes(s.page)&&Number.isInteger(s.chapter)&&s.chapter>=0&&s.chapter<3&&Number.isInteger(s.task)&&s.task>=0&&s.task<9&&Number.isInteger(s.earned)&&s.earned>=0&&s.earned<=9)state={...initial(),...s}}catch(e){}
 const app=document.getElementById('app');let cleanup=()=>{},audio=null;
 const $=s=>app.querySelector(s), $$=s=>[...app.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -967,12 +996,12 @@ function sfx(name,arg=0){
 
 document.addEventListener('click',e=>{
  const b=e.target?.closest?.('button');if(!b||b.disabled||rhythmActive||diagnosticActive)return;primeSfx();
- if(b.matches?.('.keypad button,.battle-lane,.rune-tile,.point,.choice,.ring-actions button,.dodge-btn,.lane-pad,[data-lane],#strike,#unlock,#fx-toggle,#haptic-toggle,#haptic-test,#rhythm-start,#rhythm-alt,#rhythm-test,#inventory,#settings,#show-bag,#final-bag,#star-watch,#sfx-test,#fx-engine,#maze-up,#maze-down,#maze-left,#maze-right,.maze-controls button,.arrows button'))return;
+ if(b.matches?.('.keypad button,.battle-lane,.rune-tile,.point,.choice,.ring-actions button,.dodge-btn,.lane-pad,[data-lane],#strike,#unlock,#fx-toggle,#haptic-toggle,#haptic-test,#rhythm-start,#rhythm-alt,#inventory,#settings,#final-bag,#star-watch,#maze-up,#maze-down,#maze-left,#maze-right,.maze-controls button,.arrows button'))return;
  sfx('tap');
 },true);
 
 // Audio source paths point either to regular files (ZIP) or literal data URIs (standalone).
-const SOUND_ASSETS={"external": true, "ambience": ["assets/ambient-0.mp3", "assets/ambient-1.mp3", "assets/ambient-2.mp3", "assets/ambient-3.mp3", "assets/ambient-4.mp3","assets/ambient-5.mp3","assets/ambient-6.mp3"], "clipMP3": "assets/chorus.mp3", "clipAAC": "assets/chorus.m4a"};
+const SOUND_ASSETS={"external": true, "ambience": ["assets/ambient-loop-0.mp3", "assets/ambient-loop-1.mp3", "assets/ambient-loop-2.mp3", "assets/ambient-loop-3.mp3", "assets/ambient-loop-4.mp3","assets/ambient-loop-5.mp3","assets/ambient-loop-6.mp3"], "clipMP3": "assets/chorus.mp3", "clipAAC": "assets/chorus.m4a"};
 let bossMusicPhase=0;
 let musicUnlocked=false,musicPlayer=null,musicTheme=-1,musicPending=false,rhythmActive=false,diagnosticActive=false,musicError='',musicConfirmed=false,musicWatch=0;
 function sourceForClip(type){return type==='aac'?SOUND_ASSETS.clipAAC:SOUND_ASSETS.clipMP3}
@@ -989,7 +1018,7 @@ function musicButton(){
 function syncAmbience(){
  const enabled=musicUnlocked&&!state.muted&&state.ambience!==false&&!rhythmActive&&!diagnosticActive;
  if(!enabled){stopAmbience();return}
- const theme=state.page==='finish'?3:state.page==='task'&&state.task===7?4+bossMusicPhase:state.chapter;
+ const theme=(state.page==='finish'||state.page==='home')?3:state.page==='task'&&state.task===7?4+bossMusicPhase:state.chapter;
  if(musicTheme!==theme||!musicPlayer){
   clearTimeout(musicWatch);musicConfirmed=false;releaseMedia(musicPlayer);musicPlayer=null;musicPending=false;
   try{const el=mediaElement(SOUND_ASSETS.ambience[theme],true);el.volume=theme>=4?.67:theme===3?.62:.68;musicPlayer=el;musicTheme=theme;el.onplaying=()=>{musicError='';musicPending=false;musicButton()};el.ontimeupdate=()=>{if(el.currentTime>0&&!el.paused){musicConfirmed=true;musicError='';musicButton()}};el.onpause=musicButton;el.onerror=()=>{musicError=mediaError(el);musicPending=false;musicButton()}}catch(e){musicError=String(e);musicButton();return}
@@ -1008,21 +1037,8 @@ function toggleMusic(){
  else{state.muted=false;state.ambience=true;musicPending=false;musicError=''}
  save();syncAmbience();
 }
-document.addEventListener('click',e=>{if(e.target?.closest?.('#music-toggle,#rhythm-start,#rhythm-alt,#rhythm-test,#audio-diagnostic'))return;unlockMusic()});
+document.addEventListener('click',e=>{if(e.target?.closest?.('#music-toggle,#rhythm-start,#rhythm-alt'))return;unlockMusic()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopNativeFx();stopAmbience()}else syncAmbience()});
-function audioDiagnostic(){
- if(!state.dev)return;diagnosticActive=true;stopNativeFx();stopAmbience();
- const m=modal('<div class="modal-head"><h2>Проверка звука</h2><button class="square" data-close aria-label="Закрыть">×</button></div><p class="text">Нажми Play прямо на плеере. Если музыка слышна, но игра не идет, сообщи об этом Алисе.</p><div class="audio-checks"><label>Фон этой главы<audio id="test-ambient" controls preload="metadata"></audio></label><label>Отрывок · MP3<audio id="test-mp3" controls preload="metadata"></audio></label><label>Отрывок · AAC<audio id="test-aac" controls preload="metadata"></audio></label></div><button class="secondary" id="diag-tone" style="margin-top:10px">Проверить отдельный звуковой сигнал</button><pre id="audio-log" class="audio-log">Ожидаю нажатия Play…</pre><button class="secondary" id="diag-copy">Скопировать диагностику</button>');
- const list=[['test-ambient',SOUND_ASSETS.ambience[state.chapter],'Фон'],['test-mp3',SOUND_ASSETS.clipMP3,'MP3'],['test-aac',SOUND_ASSETS.clipAAC,'AAC']],log=m.querySelector('#audio-log'),els=[],lines=[];
- const add=line=>{lines.push(line);log.textContent=lines.slice(-14).join('\n')};let checks=[];
- add('Режим: '+(SOUND_ASSETS.external?'отдельные файлы':'встроенный звук')+' · '+location.protocol);
- list.forEach(([id,src,name])=>{let el=m.querySelector('#'+id);els.push(el);el.src=src;el.volume=.85;el.addEventListener('play',()=>{els.forEach(x=>{if(x!==el)x.pause()})});el.addEventListener('playing',()=>{add(name+': playing');let t=el.currentTime;checks.push(setTimeout(()=>{if(!el.paused)add(name+': '+(Math.abs(el.currentTime-t)>.05?'время движется':'ВРЕМЯ НЕ ДВИЖЕТСЯ')+' · '+el.currentTime.toFixed(2)+' с')},2500))});el.addEventListener('loadedmetadata',()=>add(name+': '+Math.round(el.duration)+' с'));el.addEventListener('error',()=>add(name+': '+mediaError(el)));el.addEventListener('timeupdate',()=>{const t=Math.floor(el.currentTime);if(t>0&&t%2===0&&el.dataset.log!==String(t)){el.dataset.log=String(t);add(name+': '+t+' с')}})});
- let close=()=>{checks.forEach(clearTimeout);els.forEach(x=>{x.pause();x.removeAttribute('src');x.load()});diagnosticActive=false;m.remove();syncAmbience()};
- m.querySelector('[data-close]').onclick=close;m.onclick=e=>{if(e.target===m)close()};
- m.querySelector('#diag-tone').onclick=async()=>{els.forEach(x=>x.pause());try{const A=window.AudioContext||window.webkitAudioContext;if(!A)throw Error('Web Audio недоступен');const ac=new A();await deadline(ac.resume(),2500,'AudioContext не запустился');let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='sine';o.frequency.value=523.25;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g);g.connect(ac.destination);o.start();o.stop(t+.5);add('Web Audio: '+ac.state);checks.push(setTimeout(()=>{add('Web Audio: '+(ac.currentTime>t+.1?'время движется':'ВРЕМЯ НЕ ДВИЖЕТСЯ'));ac.close().catch(()=>{})},1300))}catch(e){add('Web Audio: '+e.message)}};
- m.querySelector('#diag-copy').onclick=()=>{const text=log.textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>add('Скопировано'),()=>add('Скопируй текст вручную'));else add('Скопируй текст вручную')};
-}
-
 function deadline(p,ms,message){return new Promise((resolve,reject)=>{let t=setTimeout(()=>reject(new Error(message)),ms);Promise.resolve(p).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)})})}
 
 // 56 timed percussive onsets extracted from the provided 27-second recording.
@@ -1034,30 +1050,17 @@ function nav(page){state.page=page;save();render();window.scrollTo(0,0)}
 function toast(t){let p=document.createElement('div');p.className='toast';p.textContent=t;app.appendChild(p);setTimeout(()=>p.remove(),2200)}
 function complete(){if(state.page!=='task')return;let item=TASKS[state.task];state.earned=Math.max(state.earned,state.task+1);chime();vib();if(state.task%3===2)nav('reward');else{state.task++;nav('task')}toast('✧  Получено: '+item.item+' · в инвентаре')}
 function status(t,ok=true){let x=$('#status');if(x){x.textContent=t;x.className='status '+(ok?'good':'error')}}
-// Demo-only tools. Switching the mode off hides the toolbar; the final build can remove the tools.
-function openDev(){
-  if(!state.dev)return;
-  const labels=['I · Пиксельный поселок','II · Туманный архив','III · Темное фэнтези'];
-  const list=labels.map((label,ch)=>'<div class="dev-chapter"><h3>'+label+'</h3>'+TASKS.slice(ch*3,ch*3+3).map((t,i)=>'<button class="dev-jump" data-jump="'+(ch*3+i)+'"><span class="dev-num">'+(ch*3+i+1)+'</span><span>'+esc(t.title)+'</span><span>›</span></button>').join('')+'<button class="dev-jump dev-reward" data-reward="'+ch+'"><span class="dev-num">✦</span><span>Сундук главы '+(ch+1)+'</span><span>›</span></button></div>').join('');
-  const m=modal('<div class="modal-head"><h2>Режим разработчика</h2><button class="square" data-close aria-label="Закрыть">×</button></div><p class="mini-meta">Выбери любой этап для проверки. Предыдущие испытания будут считаться пройденными.</p><button class="secondary" id="audio-diagnostic">Проверить звук</button>'+list+'<button class="secondary" id="dev-finish" style="margin-top:12px">Финальный экран</button><button class="secondary" id="dev-hide" style="margin-top:10px">Выключить режим разработчика</button>');
-  m.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{let index=Number(b.dataset.jump);if(!Number.isInteger(index)||index<0||index>=TASKS.length)return;m.remove();state.chapter=Math.floor(index/3);state.task=index;state.earned=index;nav('task')});
-  m.querySelectorAll('[data-reward]').forEach(b=>b.onclick=()=>{let ch=Number(b.dataset.reward);if(!Number.isInteger(ch)||ch<0||ch>=CHAPTERS.length)return;m.remove();state.chapter=ch;state.task=ch*3+2;state.earned=(ch+1)*3;nav('reward')});
-  m.querySelector('#audio-diagnostic').onclick=()=>{m.remove();audioDiagnostic()};
-  m.querySelector('#dev-finish').onclick=()=>{m.remove();state.chapter=2;state.task=8;state.earned=9;nav('finish')};
-  m.querySelector('#dev-hide').onclick=()=>{state.dev=false;save();m.remove();render()};
-}
-function attachDev(){
- if(!state.dev)return;
- const actions=$('.top-actions');actions.insertAdjacentHTML('beforeend','<button id="dev-picker" class="dev-chip" aria-label="Выбрать испытание">DEV<span>≡</span></button>'+(state.page==='task'?'<button id="dev-skip" class="dev-chip" aria-label="Пропустить игру">SKIP<span>↠</span></button>':''));
- $('#dev-picker').onclick=openDev;const skip=$('#dev-skip');if(skip)skip.onclick=()=>{if(state.dev&&state.page==='task')complete()};
-}
 function icon(i,cls=''){return '<span aria-hidden="true" class="game-icon '+cls+'" style="background-position:'+(i%4*100/3)+'% '+(Math.floor(i/4)*100/3)+'%"></span>'}
 const relIcons=[0,2,5,10,11,4,14,15,12];
-function updateViewport(){document.documentElement.style.setProperty('--viewport',Math.floor(window.visualViewport?.height||window.innerHeight)+'px')}
+function updateViewport(){
+ const colors=['#d5e7ee','#f0dfd9','#121d24'];
+ const hue=colors[state.chapter]||colors[0];document.documentElement.style.setProperty('--page-background',hue);
+ const meta=document.querySelector?.('meta[name="theme-color"]');if(meta)meta.setAttribute('content',hue);
+}
 window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);updateViewport();
 function render(){
  try{cleanup()}catch(e){console.warn('cleanup',e)}cleanup=()=>{};
- diagnosticActive=false;rhythmActive=false;document.body.dataset.chapter=String(state.chapter);app.dataset.page=state.page;
+ diagnosticActive=false;rhythmActive=false;document.body.dataset.chapter=String(state.chapter);app.dataset.page=state.page;updateViewport();
  // Reuse the scene and frame between screens instead of rebuilding background nodes.
  if(!$('#screen'))app.innerHTML='<div class="scene-back"></div><div class="noise"></div><div class="wrap"><header class="mast"><div class="wordmark"></div><div class="top-actions"></div></header><div class="journey"></div><main class="screen" id="screen"></main></div>';
  $$('.modal-bg,.toast,.battle-fx').forEach(x=>x.remove());$('.wrap').classList.remove('battle-shake');
@@ -1066,33 +1069,40 @@ function render(){
  $('.journey').setAttribute('aria-label','Прогресс '+state.earned+' из 9');
  $('.journey').innerHTML=Array.from({length:3},(_,ch)=>'<div class="progress-world '+(ch===state.chapter?'current':state.earned>=(ch+1)*3?'finished':'')+'"><span>'+['I','II','III'][ch]+'</span><div class="progress-steps">'+Array.from({length:3},(_,j)=>{let i=ch*3+j;return '<i class="'+(i<state.earned?'won':i===state.earned&&state.page==='task'?'now':'')+'"></i>'}).join('')+'</div></div>').join('');
  $('#inventory').onclick=inventory;$('#settings').onclick=settings;$('#music-toggle').onclick=toggleMusic;
- attachDev(); const screen=$('#screen');screen.scrollTop=0;screen.innerHTML='';
+ const screen=$('#screen');screen.scrollTop=0;screen.innerHTML='';
  try{if(state.page==='start')start();else if(state.page==='intro')intro();else if(state.page==='task')task();else if(state.page==='reward')reward();else finish()}
- catch(e){console.error('Quest stage',e);screen.innerHTML='<div class="dev-error"><h2>Испытание не загрузилось</h2><p>Попробуй открыть его еще раз.</p>'+(state.dev?'<small>'+esc(e.message||String(e))+'</small>':'')+'<button class="main-btn" id="retry-stage">Повторить</button>'+(state.dev?'<button class="secondary" id="error-skip">Пропустить испытание</button>':'')+'</div>';$('#retry-stage').onclick=render;if(state.dev){$('#error-skip').onclick=complete}}
+ catch(e){console.error('Quest stage',e);screen.innerHTML='<div class="dev-error"><h2>Испытание не загрузилось</h2><p>Попробуй открыть его еще раз.</p>'+'<button class="main-btn" id="retry-stage">Повторить</button>'+'</div>';$('#retry-stage').onclick=render}
  syncAmbience();
 }
 const ornament=()=>'<div class="ornament"><span>✦</span></div>';
 function loot(n){return '<div class="reliquaries">'+[0,1,2].map((x)=>'<div class="relic-slot '+(x<n?'open':'lock')+'"><div class="lock-icon">'+(x<n?'✦':'◆')+'</div><div class="chest-art c'+x+'"></div><span>Печать '+['I','II','III'][x]+'</span></div>').join('')+'</div>'}
-function start(){$('#screen').innerHTML='<div class="start-art-space"></div><div class="hero-heading"><h1 class="title">Зимний<br>обет<small>для Миши</small></h1>'+ornament()+'<p class="desc">Девять испытаний. Три запечатанные реликвии. Найди путь через зимние врата.</p></div>'+loot(0)+'<div class="bottom"><button class="main-btn" id="begin">Начать странствие</button></div>';$('#begin').onclick=()=>{state.chapter=0;state.task=0;state.earned=0;musicUnlocked=true;nav('intro')}}
+function start(){$('#screen').innerHTML='<div class="start-art-space"></div><div class="hero-heading"><h1 class="title">Зимний<br>обет</h1>'+ornament()+'<p class="desc">Девять испытаний. Три запечатанные реликвии. Найди путь через зимние врата.</p></div>'+loot(0)+'<div class="bottom"><button class="main-btn" id="begin">Начать странствие</button></div>';$('#begin').onclick=()=>{state.chapter=0;state.task=0;state.earned=0;musicUnlocked=true;nav('intro')}}
 function intro(){let c=CHAPTERS[state.chapter];$('#screen').innerHTML='<div class="intro-art-space"></div><div class="hero-heading"><div class="eyebrow">ГЛАВА '+['I','II','III'][state.chapter]+'</div><h1 class="title">'+esc(c.title)+'</h1>'+ornament()+'<p class="desc">'+esc(c.intro)+'</p></div>'+loot(state.chapter)+'<div class="bottom"><button class="main-btn" id="enter">Войти во врата</button></div>';$('#enter').onclick=()=>{musicUnlocked=true;nav('task')}}
-function task(){let t=TASKS[state.task];$('#screen').innerHTML='<div class="stage-head"><div class="eyebrow">ГЛАВА '+['I','II','III'][state.chapter]+' · '+(state.task%3+1)+'/3</div><h2>'+esc(t.title)+'</h2><p class="desc">'+esc(t.desc)+'</p><div class="rule"></div></div><div id="content" class="content"></div>';({olive,memory,rings,quotes,stars,rhythm,maze,boss,code}[t.kind])()}
+function task(){let t=TASKS[state.task];$('#screen').innerHTML='<div class="stage-head"><h2>'+esc(t.title)+'</h2><p class="desc">'+esc(t.desc)+'</p><div class="rule"></div></div><div id="content" class="content"></div>';({olive,memory,rings,quotes,stars,rhythm,maze,boss,code}[t.kind])()}
 function modal(markup){let m=document.createElement('div');m.className='modal-bg';m.innerHTML='<section class="modal" role="dialog" aria-modal="true">'+markup+'</section>';app.appendChild(m);m.onclick=e=>{if(e.target===m)m.remove()};m.querySelector('[data-close]').onclick=()=>m.remove();return m}
 function relicArt(i){return '<span aria-hidden="true" class="relic-icon" style="background-position:'+(i%3)*50+'% '+Math.floor(i/3)*50+'%"></span>'}
 function inventory(){sfx('menu');modal('<div class="modal-head"><h2>Инвентарь</h2><button class="square" data-close aria-label="Закрыть">×</button></div><div class="meter"><span>Собрано печатей</span><b>'+state.earned+'/9</b></div><div class="inventory-grid">'+TASKS.map((t,i)=>'<div class="inv-item '+(i<state.earned?'':'locked')+'"><b>'+(i<state.earned?relicArt(i):'<span class="lock-glyph">◆</span>')+'</b><span>'+(i<state.earned?esc(t.item):'Не найдено')+'</span></div>').join('')+'</div><h3>Реликвии</h3>'+loot(Math.floor(state.earned/3)))}
-function settings(){sfx('settings');let m=modal('<div class="modal-head"><h2>Настройки</h2><button class="square" data-close aria-label="Закрыть">×</button></div><button class="secondary" id="sound">'+(state.muted?'Включить звуки':'Выключить все звуки')+'</button><div style="height:12px"></div><button class="secondary" id="ambience">'+(state.ambience===false?'Включить фоновую музыку':'Выключить фоновую музыку')+'</button><div class="sound-settings"><button class="secondary" id="fx-toggle">'+(state.sfx===false?'Включить звуковые эффекты':'Выключить звуковые эффекты')+'</button><button class="secondary" id="haptic-toggle">'+(state.haptics===false?'Включить вибрацию':'Выключить вибрацию')+'</button><p class="mini-meta" id="haptic-info">'+(typeof navigator.vibrate==='function'?'Вибрация зависит от настроек устройства.':'В этом браузере физическая вибрация недоступна. Экранные эффекты остаются.')+'</p><button class="secondary" id="sfx-test">Проверить игровые звуки</button><div class="mini-meta" id="fx-status"></div>'+(state.dev?'<button class="secondary" id="fx-engine">Эффекты: '+(state.fxMode==='web'?'Web Audio':'MP3')+'</button>':'')+'<button class="secondary" id="haptic-test">Проверить вибрацию</button></div><div style="height:8px"></div>'+(state.dev?'<div class="panel" style="padding:8px;margin-bottom:8px"><div class="mini-meta">Ноты: коррекция задержки <b id="offset-val">'+(Number(state.rhythmOffset)||0)+' мс</b></div><div class="story-actions"><button class="secondary" id="offset-minus">−25 мс</button><button class="secondary" id="offset-plus">+25 мс</button></div></div>':'')+'<button class="secondary" id="reset">Начать заново</button><p class="mini-meta">Демо 10 · iPhone 15 Pro Max</p><button class="secondary" id="dev-toggle">'+(state.dev?'Выключить режим разработчика':'Включить режим разработчика')+'</button>');m.querySelector('#sound').onclick=()=>{state.muted=!state.muted;save();m.querySelector('#sound').textContent=state.muted?'Включить звуки':'Выключить все звуки';syncAmbience();if(state.muted)stopNativeFx();else sfx('settings')};m.querySelector('#ambience').onclick=()=>{musicUnlocked=true;state.ambience=state.ambience===false;save();m.querySelector('#ambience').textContent=state.ambience?'Выключить фоновую музыку':'Включить фоновую музыку';syncAmbience()};m.querySelector('#fx-toggle').onclick=()=>{state.sfx=state.sfx===false;save();m.querySelector('#fx-toggle').textContent=state.sfx?'Выключить звуковые эффекты':'Включить звуковые эффекты';if(state.sfx)sfx('match');else stopNativeFx()};m.querySelector('#haptic-toggle').onclick=()=>{state.haptics=state.haptics===false;save();m.querySelector('#haptic-toggle').textContent=state.haptics?'Выключить вибрацию':'Включить вибрацию';if(state.haptics)vib([45,35,45])};m.querySelector('#sfx-test').onclick=()=>{primeSfx();sfx(state.chapter===0?'collect':state.chapter===1?'star':'slash',2)};if(state.dev)m.querySelector('#fx-engine').onclick=()=>{stopNativeFx();state.fxMode=state.fxMode==='web'?'native':'web';save();m.querySelector('#fx-engine').textContent='Эффекты: '+(state.fxMode==='web'?'Web Audio':'MP3');primeSfx();sfx('settings')};m.querySelector('#haptic-test').onclick=()=>{const ok=vib([70,45,70]);m.querySelector('#haptic-info').textContent=ok?'Сигнал отправлен. Почувствовал вибрацию?':'Вибрация недоступна или отключена в этом браузере.'};if(state.dev){const shift=dx=>{state.rhythmOffset=Math.max(-200,Math.min(200,(Number(state.rhythmOffset)||0)+dx));save();m.querySelector('#offset-val').textContent=state.rhythmOffset+' мс'};m.querySelector('#offset-minus').onclick=()=>shift(-25);m.querySelector('#offset-plus').onclick=()=>shift(25)};m.querySelector('#dev-toggle').onclick=()=>{state.dev=!state.dev;save();m.remove();render()};m.querySelector('#reset').onclick=()=>{if(confirm('Сбросить весь прогресс?')){const {muted,ambience,sfx,fxMode,haptics,dev,rhythmOffset}=state;state={...initial(),muted,ambience,sfx,fxMode,haptics,dev,rhythmOffset};nav('start')}}}
-function reward(){let c=CHAPTERS[state.chapter];$('#screen').innerHTML='<div class="reward-main" style="text-align:center"><div class="eyebrow">ПЕЧАТЬ СНЯТА</div><div class="reward-figure"><div class="chest-art c'+state.chapter+'"></div>'+Array.from({length:13},(_,i)=>'<span class="glimmer" style="--x:'+(7+i*7)+'%;--delay:'+(i*.19)+'s">✦</span>').join('')+'</div><h1 class="title" style="font-size:39px">'+c.r+'</h1>'+ornament()+'<p class="desc">Получена реликвия '+['I','II','III'][state.chapter]+'.<br>Теперь забери настоящий подарок у Алисы.</p></div>'+loot(state.chapter+1)+'<div class="bottom"><button class="main-btn" id="claim">Я получил подарок</button><button class="subtle" id="show-bag">Посмотреть инвентарь</button></div>';$('#show-bag').onclick=inventory;$('#claim').onclick=()=>{if(state.chapter===2)nav('finish');else{state.chapter++;state.task=state.chapter*3;nav('intro')}}}
+function settings(){
+ sfx('settings');
+ let m=modal('<div class="modal-head"><h2>Настройки</h2><button class="square" data-close aria-label="Закрыть">×</button></div><div class="sound-settings"><button class="secondary" id="sound">'+(state.muted?'Включить звуки':'Выключить все звуки')+'</button><button class="secondary" id="ambience">'+(state.ambience===false?'Включить фоновую музыку':'Выключить фоновую музыку')+'</button><button class="secondary" id="fx-toggle">'+(state.sfx===false?'Включить звуковые эффекты':'Выключить звуковые эффекты')+'</button><button class="secondary" id="haptic-toggle">'+(state.haptics===false?'Включить вибрацию':'Выключить вибрацию')+'</button></div>');
+ m.querySelector('#sound').onclick=()=>{state.muted=!state.muted;save();m.querySelector('#sound').textContent=state.muted?'Включить звуки':'Выключить все звуки';syncAmbience();if(state.muted)stopNativeFx();else sfx('settings')};
+ m.querySelector('#ambience').onclick=()=>{musicUnlocked=true;state.ambience=state.ambience===false;save();m.querySelector('#ambience').textContent=state.ambience?'Выключить фоновую музыку':'Включить фоновую музыку';syncAmbience()};
+ m.querySelector('#fx-toggle').onclick=()=>{state.sfx=state.sfx===false;save();m.querySelector('#fx-toggle').textContent=state.sfx?'Выключить звуковые эффекты':'Включить звуковые эффекты';if(state.sfx)sfx('match');else stopNativeFx()};
+ m.querySelector('#haptic-toggle').onclick=()=>{state.haptics=state.haptics===false;save();m.querySelector('#haptic-toggle').textContent=state.haptics?'Выключить вибрацию':'Включить вибрацию';if(state.haptics)vib([45,35,45])};
+}
+function reward(){let c=CHAPTERS[state.chapter];$('#screen').innerHTML='<div class="reward-main" style="text-align:center"><div class="reward-figure"><div class="chest-art c'+state.chapter+'"></div>'+Array.from({length:13},(_,i)=>'<span class="glimmer" style="--x:'+(7+i*7)+'%;--delay:'+(i*.19)+'s">✦</span>').join('')+'</div><h1 class="title" style="font-size:39px">'+c.r+'</h1>'+ornament()+'<p class="desc">Получена реликвия '+['I','II','III'][state.chapter]+'.<br>Теперь забери настоящий подарок у Алисы.</p></div>'+loot(state.chapter+1)+'<div class="bottom"><button class="main-btn" id="claim">Я получил подарок</button></div>';$('#claim').onclick=()=>{if(state.chapter===2)nav('finish');else{state.chapter++;state.task=state.chapter*3;nav('intro')}}}
 function finish(){
  const screen=$('#screen');
  const stage=()=>'<div class="chibi-stage" role="img" aria-label="Чиби Миша и Алиса встречаются под снегом, рядом два котика"><span class="winter-moon"></span><span class="winter-pine pine-l"></span><span class="winter-pine pine-r"></span><div class="winter-hill"></div><div class="fairy-lights">'+Array.from({length:10},(_,i)=>'<i style="--d:'+(-i*.19)+'s"></i>').join('')+'</div>'+Array.from({length:7},(_,i)=>'<span class="spark" style="--x:'+(8+i*14)+'%;--y:'+(16+(i*19)%28)+'%;--d:'+(-i*.23)+'s">✦</span>').join('')+'<div class="chibi chibi-misha"></div><div class="chibi chibi-alisa"></div><div class="chibi chibi-cats"></div><span class="heart h1" style="--d:3.2s">♥</span><span class="heart h2" style="--d:3.7s">♥</span><span class="heart h3" style="--d:4.15s">♥</span>'+Array.from({length:33},(_,i)=>'<i class="flake" style="--x:'+((i*37+7)%100)+'%;--sz:'+(2+i%4)+'px;--speed:'+(4.5+i%5*.6)+'s;--d:'+(-i*.37)+'s"></i>').join('')+'</div>';
  function draw(){
-  screen.innerHTML='<div class="chibi-finale">'+stage()+'<div class="hero-heading"><div class="eyebrow">Все печати сняты</div><h1 class="title">С Новым годом,<br>Миша!</h1>'+ornament()+'<p class="desc">Спасибо за все наши совместные приключения. Люблю тебя. Пусть в новом году будет еще больше наших маленьких и больших побед.</p><div class="eyebrow" style="margin:9px 0 0">Твоя Алиса ♡</div></div><div class="story-actions"><button class="secondary" id="replay">Еще раз</button><button class="main-btn" id="final-bag">Инвентарь</button></div><button class="subtle" id="restart">Начать заново</button></div>';
-  $('#final-bag').onclick=inventory;$('#replay').onclick=draw;$('#restart').onclick=()=>{if(confirm('Сбросить все награды?')){state={...initial(),muted:state.muted,ambience:state.ambience,sfx:state.sfx,fxMode:state.fxMode,haptics:state.haptics,dev:state.dev,rhythmOffset:state.rhythmOffset};nav('start')}};
+  screen.innerHTML='<div class="chibi-finale">'+stage()+'<div class="hero-heading"><h1 class="title">С Новым годом,<br>Миша!</h1>'+ornament()+'<p class="desc">Спасибо за все наши совместные приключения. Люблю тебя. Пусть в новом году будет еще больше наших маленьких и больших побед.</p><div class="eyebrow" style="margin:9px 0 0">Твоя Алиса ♡</div></div><div class="story-actions"><button class="secondary" id="replay">Повторить анимацию</button><button class="main-btn" id="final-bag">Инвентарь</button></div>'+(state.page==='finish'?'<button class="main-btn" id="finish-quest">Закончить</button>':'')+'</div>';
+  $('#final-bag').onclick=inventory;$('#replay').onclick=draw;const finishBtn=$('#finish-quest');if(finishBtn)finishBtn.onclick=()=>{state.chapter=2;state.task=8;state.earned=9;nav('home')};
  }
  draw();
 }
 
 function olive(){
- let c=$('#content');c.innerHTML='<div class="meter"><span>Оливки <b id="score">0/12</b></span><span id="seconds">40 с</span></div><div class="olive-count"><i id="pbar"></i></div><div class="game-frame olive-board" id="olive-frame"><canvas id="olive-canvas" aria-label="Мини-игра: ловля оливок"></canvas><div class="game-overlay" id="olive-overlay"><strong>◉</strong><span>Веди корзину по экрану и собирай оливки.</span></div></div><div class="status" id="status"></div><button class="main-btn" id="olive-start">Начать сбор</button><button class="subtle" id="olive-skip" hidden>Продолжить в пробном режиме</button>';
+ let c=$('#content');c.innerHTML='<div class="meter"><span>Оливки <b id="score">0/12</b></span><span id="seconds">40 с</span></div><div class="olive-count"><i id="pbar"></i></div><div class="game-frame olive-board" id="olive-frame"><canvas id="olive-canvas" aria-label="Мини-игра: ловля оливок"></canvas><div class="game-overlay" id="olive-overlay"><strong>◉</strong><span>Веди корзину по экрану и собирай оливки.</span></div></div><div class="status" id="status"></div><button class="main-btn" id="olive-start">Начать сбор</button>';
  let canvas=$('#olive-canvas'),ctx=canvas.getContext('2d'),rect,W,H,dpr,px,score=0,objects=[],running=false,raf=0,startTime,last,lastSpawn,attempts=0;
  function size(){rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.floor(W*dpr);canvas.height=Math.floor(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);px=W/2}
  const basketW=100, basketH=41;
@@ -1108,10 +1118,10 @@ function olive(){
  let catchTimers=[];
  function catchFlash(coal){let tag=document.createElement('span');tag.className='olive-feedback'+(coal?' coal':'');tag.textContent=coal?'−1':'+1';tag.style.setProperty('--x',(px/W*100)+'%');$('#olive-frame').appendChild(tag);catchTimers.push(setTimeout(()=>tag.remove(),530))}
  function stop(){running=false;if(raf)cancelAnimationFrame(raf);catchTimers.forEach(clearTimeout);catchTimers=[];$$('.olive-feedback').forEach(x=>x.remove())}cleanup=stop;
- function end(won){stop();$('#olive-overlay').hidden=false;$('#olive-overlay').innerHTML='<strong>'+(won?'Подношение принято':'Снег еще не растаял')+'</strong><span>'+(won?'Ты собрал достаточно оливок.':'Попробуй снова, корзина ждет.')+'</span>';$('#olive-start').disabled=false;$('#olive-start').textContent=won?'Забрать руну':'Повторить';$('#olive-start').onclick=won?complete:begin;if(!won){$('#olive-skip').hidden=false;status('Успел собрать: '+score,false)}else{status('12 оливок собрано.');$('#olive-skip').hidden=true;chime()}}
+ function end(won){stop();$('#olive-overlay').hidden=false;$('#olive-overlay').innerHTML='<strong>'+(won?'Подношение принято':'Снег еще не растаял')+'</strong><span>'+(won?'Ты собрал достаточно оливок.':'Попробуй снова, корзина ждет.')+'</span>';$('#olive-start').disabled=false;$('#olive-start').textContent=won?'Забрать руну':'Повторить';$('#olive-start').onclick=won?complete:begin;if(!won){status('Успел собрать: '+score,false)}else{status('12 оливок собрано.');chime()}}
  function loop(t){if(!running)return;const dt=Math.min(.04,(t-last)/1000);last=t;const remain=Math.max(0,40-(t-startTime)/1000);$('#seconds').textContent=Math.ceil(remain)+' с';if(t-lastSpawn>720){lastSpawn=t;objects.push({x:23+Math.random()*(W-46),y:-18,v:115+Math.random()*65,coal:Math.random()<.14})}for(let o of objects){o.y+=o.v*dt;if(!o.caught&&o.y>=H-65&&o.y<=H-27&&Math.abs(o.x-px)<basketW/2+7){o.caught=true;score=Math.max(0,score+(o.coal?-1:1));$('#score').textContent=score+'/12';$('#pbar').style.width=Math.min(100,score/12*100)+'%';sfx(o.coal?'coal':'collect',score);catchFlash(o.coal);vib(o.coal?25:10);if(score>=12){objects=objects.filter(x=>!x.caught);draw();end(true);return}}}objects=objects.filter(o=>!o.caught&&o.y<H+25);draw();if(remain<=0){end(false);return}raf=requestAnimationFrame(loop)}
- function begin(){primeSfx();stop();size();score=0;objects=[];attempts++;$('#score').textContent='0/12';$('#pbar').style.width='0%';$('#seconds').textContent='40 с';$('#olive-overlay').hidden=true;$('#olive-start').disabled=true;$('#olive-start').textContent='Лови оливки';$('#olive-skip').hidden=true;status('');running=true;startTime=last=performance.now();lastSpawn=startTime-1000;raf=requestAnimationFrame(loop)}
- size();draw();$('#olive-start').onclick=begin;$('#olive-skip').onclick=complete;
+ function begin(){primeSfx();stop();size();score=0;objects=[];attempts++;$('#score').textContent='0/12';$('#pbar').style.width='0%';$('#seconds').textContent='40 с';$('#olive-overlay').hidden=true;$('#olive-start').disabled=true;$('#olive-start').textContent='Лови оливки';status('');running=true;startTime=last=performance.now();lastSpawn=startTime-1000;raf=requestAnimationFrame(loop)}
+ size();draw();$('#olive-start').onclick=begin;
 }
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function memory(){
@@ -1149,7 +1159,7 @@ function stars(){
 }
 function rhythm(){
  const chart=CHART,required=Math.ceil(chart.length*.72),travel=1.36,icons=[11,10,14,4];let points=0,perfect=0,combo=0,best=0,resolved=0,notes=[],running=false,loading=false,timer=0,player=null,flashTimers=[],runId=0,mode='mp3',timeOrigin=0,lastMedia=0,lastAdvance=0,elapsed=0;
- $('#content').innerHTML='<div class="meter"><span>Попадания <b id="hits">0/'+required+'</b></span><span class="combo" id="combo">×0</span><span id="notes-left">'+chart.length+' нот</span></div><div class="game-frame rhythm" id="rhythm-board">'+Array.from({length:4},()=>'<div class="lane"></div>').join('')+'<div class="hitline"></div><div class="game-overlay" id="rhythm-overlay"><strong>Поймай момент</strong><span>Коснись кнопки, когда символ пересечет золотую линию. Нужно '+required+' из '+chart.length+' попаданий.<span class="keyboard-hint"> На клавиатуре: D F J K.</span></span></div></div><div class="lane-buttons four">'+icons.map((x,i)=>'<button data-lane="'+i+'" aria-label="Дорожка '+(i+1)+'">'+icon(x)+'</button>').join('')+'</div><div class="status" id="status"></div><button class="main-btn" id="rhythm-start">Начать игру</button><button class="subtle" id="rhythm-alt" hidden>Другой формат аудио</button><button class="subtle" id="rhythm-test" hidden>DEV · Тест без звука</button>';
+ $('#content').innerHTML='<div class="meter"><span>Попадания <b id="hits">0/'+required+'</b></span><span class="combo" id="combo">×0</span><span id="notes-left">'+chart.length+' нот</span></div><div class="game-frame rhythm" id="rhythm-board">'+Array.from({length:4},()=>'<div class="lane"></div>').join('')+'<div class="hitline"></div><div class="game-overlay" id="rhythm-overlay"><strong>Поймай момент</strong><span>Коснись кнопки, когда символ пересечет золотую линию. Нужно '+required+' из '+chart.length+' попаданий.<span class="keyboard-hint"> На клавиатуре: D F J K.</span></span></div></div><div class="lane-buttons four">'+icons.map((x,i)=>'<button data-lane="'+i+'" aria-label="Дорожка '+(i+1)+'">'+icon(x)+'</button>').join('')+'</div><div class="status" id="status"></div><button class="main-btn" id="rhythm-start">Начать игру</button><button class="subtle" id="rhythm-alt" hidden>Другой формат аудио</button>';
  const lanes=$$('.lane');
  function stop(restartAmbient=true){++runId;running=false;loading=false;cancelAnimationFrame(timer);timer=0;flashTimers.forEach(clearTimeout);flashTimers=[];if(player){releaseMedia(player);player=null}rhythmActive=state.page==='task'&&state.task===5;if(restartAmbient)syncAmbience()}
  const keys={d:0,f:1,j:2,k:3};const keyboard=e=>{let i=keys[e.key.toLowerCase()];if(i!==undefined&&!e.repeat&&running){e.preventDefault();hit(i)}};document.addEventListener('keydown',keyboard);
@@ -1157,12 +1167,11 @@ function rhythm(){
  function refresh(){ $('#hits').textContent=points+'/'+required;$('#combo').textContent='×'+combo;$('#notes-left').textContent=(chart.length-resolved)+' нот';}
  function failed(message){
   stop(false);notes.forEach(n=>n.el?.remove());$('#rhythm-overlay').hidden=false;$('#rhythm-overlay').innerHTML='<strong>Звук не запустился</strong><span>'+esc(message)+' Попробуй другой проигрыватель.</span>';
-  $('#rhythm-start').disabled=false;$('#rhythm-start').textContent='Повторить';$('#rhythm-start').onclick=()=>begin(mode==='silent'?'mp3':mode);$('#rhythm-alt').hidden=false;$('#rhythm-test').hidden=!state.dev;status('Если на компьютере стоит и обычное видео, проверь звук в другом браузере. В DEV можно продолжить без звука.',false)
+  $('#rhythm-start').disabled=false;$('#rhythm-start').textContent='Повторить';$('#rhythm-start').onclick=()=>begin(mode);$('#rhythm-alt').hidden=false;status('Попробуй другой формат аудио или перезапусти страницу.',false)
  }
- function end(){if(!running)return;resolved=chart.length;stop();let won=points>=required;notes.forEach(n=>n.el?.remove());$('#rhythm-overlay').hidden=false;$('#rhythm-overlay').innerHTML='<strong>'+(won?'Кристалл эха получен':'Ритм рассыпался')+'</strong><span>Попадания '+points+' / '+chart.length+'<br>Perfect: '+perfect+' · лучшая серия: '+best+'</span>';refresh();$('#rhythm-start').disabled=false;$('#rhythm-start').textContent=won?'Забрать кристалл':'Повторить трек';$('#rhythm-start').onclick=won?complete:()=>begin(mode);$('#rhythm-alt').hidden=true;$('#rhythm-test').hidden=true;status(won?'Печать зазвучала.':'Нужно '+required+' точных попаданий.',won);if(won)chime()}
+ function end(){if(!running)return;resolved=chart.length;stop();let won=points>=required;notes.forEach(n=>n.el?.remove());$('#rhythm-overlay').hidden=false;$('#rhythm-overlay').innerHTML='<strong>'+(won?'Кристалл эха получен':'Ритм рассыпался')+'</strong><span>Попадания '+points+' / '+chart.length+'<br>Perfect: '+perfect+' · лучшая серия: '+best+'</span>';refresh();$('#rhythm-start').disabled=false;$('#rhythm-start').textContent=won?'Забрать кристалл':'Повторить трек';$('#rhythm-start').onclick=won?complete:()=>begin(mode);$('#rhythm-alt').hidden=true;status(won?'Печать зазвучала.':'Нужно '+required+' точных попаданий.',won);if(won)chime()}
  // Actual media playhead (monotonic between browser time updates).
  function clock(now=performance.now()){
-  if(mode==='silent')return (now-timeOrigin)/1000;
   if(!player)return elapsed;
   let t=Number(player.currentTime)||0;
   if(t>lastMedia+.001){lastMedia=t;lastAdvance=now}
@@ -1171,17 +1180,16 @@ function rhythm(){
  function tick(){
   if(!running)return;const now=performance.now();if(player&&player.muted!==state.muted)player.muted=state.muted;
   elapsed=clock(now);
-  if(mode!=='silent'&&now-lastAdvance>1800){failed('Аудиоплеер сообщил о старте, но время трека остановилось.');return}
+  if(now-lastAdvance>1800){failed('Аудиоплеер сообщил о старте, но время трека остановилось.');return}
   for(let n of notes){if(n.done)continue;let delta=n.at-elapsed;if(delta<=travel&&!n.el){let el=document.createElement('div');el.className='note';el.innerHTML=icon(icons[n.lane]);n.el=el;lanes[n.lane].appendChild(el)}if(n.el)n.el.style.top=(78-delta/travel*86)+'%';if(delta<-.205){n.done=true;n.el?.remove();resolved++;combo=0;refresh();status('Мимо',false)}}
   if(elapsed>=27.03||player?.ended){end();return}
   timer=requestAnimationFrame(tick);
  }
- function go(id){if(id!==runId||!loading)return;loading=false;running=true;timeOrigin=lastAdvance=performance.now();lastMedia=0;elapsed=0;$('#rhythm-overlay').hidden=true;$('#rhythm-start').textContent='Идет игра';status(mode==='silent'?'DEV · без звука':'Лови ритм!');tick()}
+ function go(id){if(id!==runId||!loading)return;loading=false;running=true;timeOrigin=lastAdvance=performance.now();lastMedia=0;elapsed=0;$('#rhythm-overlay').hidden=true;$('#rhythm-start').textContent='Идет игра';status('Лови ритм!');tick()}
  function begin(selected='mp3'){
   if(running||loading)return;stop(false);stopNativeFx();rhythmActive=true;stopAmbience();mode=selected;
   notes.forEach(n=>n.el?.remove());points=perfect=combo=best=resolved=0;notes=chart.map(n=>({...n,done:false,el:null}));refresh();
-  $('#rhythm-overlay').hidden=false;$('#rhythm-overlay').innerHTML='<strong>♪</strong><span>Загружаем музыку…</span>';$('#rhythm-start').disabled=true;$('#rhythm-start').textContent='Загрузка…';$('#rhythm-alt').hidden=true;$('#rhythm-test').hidden=true;status('');loading=true;const id=runId;
-  if(mode==='silent'){go(id);return}
+  $('#rhythm-overlay').hidden=false;$('#rhythm-overlay').innerHTML='<strong>♪</strong><span>Загружаем музыку…</span>';$('#rhythm-start').disabled=true;$('#rhythm-start').textContent='Загрузка…';$('#rhythm-alt').hidden=true;status('');loading=true;const id=runId;
   if(state.muted){state.muted=false;save()}
   try{
    player=mediaElement(sourceForClip(mode));player.volume=.95;player.muted=false;player.onended=()=>{if(id===runId)end()};player.onerror=()=>{if(id===runId)failed(mediaError(player)+'.')};
@@ -1191,8 +1199,7 @@ function rhythm(){
  }
  function hit(idx){if(!running)return;let t=clock(),n=notes.filter(x=>!x.done&&x.lane===idx).sort((a,z)=>Math.abs(a.at-t)-Math.abs(z.at-t))[0],b=$('[data-lane="'+idx+'"]');b.classList.add('flash');lanes[idx].classList.add('tapped');flashTimers.push(setTimeout(()=>{b.classList.remove('flash');lanes[idx].classList.remove('tapped')},105));if(n&&Math.abs(n.at-t)<=.205){let d=Math.abs(n.at-t);n.done=true;n.el?.remove();points++;combo++;best=Math.max(best,combo);resolved++;if(d<=.085)perfect++;vib(d<=.085?13:7);refresh();status(d<=.085?'PERFECT ✦':'GOOD');}else{combo=0;refresh();status('Вне ритма',false)}}
  $$('.lane-buttons button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();hit(+b.dataset.lane)};b.onclick=e=>{if(e.detail===0)hit(+b.dataset.lane)}});
- $('#rhythm-start').onclick=()=>begin('mp3');$('#rhythm-alt').onclick=()=>begin(mode==='aac'?'mp3':'aac');$('#rhythm-test').onclick=()=>begin('silent');
- if(state.dev){$('#rhythm-test').hidden=false;}
+ $('#rhythm-start').onclick=()=>begin('mp3');$('#rhythm-alt').onclick=()=>begin(mode==='aac'?'mp3':'aac');
 }
 
 function maze(){
@@ -1210,7 +1217,7 @@ function maze(){
 function boss(){
  bossMusicPhase=0;
  let hp=4,bossHp=8,lane=1,phase='idle',round=0,danger=[],weak=0,hitThisTurn=false,losses=0,timers=[],animationTimers=[],won=false;
- $('#content').innerHTML='<div class="boss-ui"><div class="meter"><span>Ледяной хранитель</span><b id="boss-hp">8 / 8</b></div><div class="health">'+Array.from({length:8},()=>'<i></i>').join('')+'</div><div class="meter"><span>Здоровье</span><div class="player-hearts" id="hearts">♥ ♥ ♥ ♥</div></div></div><div class="game-frame battle" id="battle"><div class="battle-bg"></div><div class="battle-banner"><span id="boss-phase">ПРОБУЖДЕНИЕ</span><span id="boss-round">Раунд 0</span></div><div class="boss-sprite" id="boss-sprite" role="img" aria-label="Ледяной хранитель"></div><div class="arena-floor">'+[0,1,2].map((i)=>'<button class="battle-lane" data-battle="'+i+'" aria-label="Перейти на '+['левую','среднюю','правую'][i]+' сторону"><span class="lane-label">'+['ЛЕВО','ЦЕНТР','ПРАВО'][i]+'</span></button>').join('')+'<div class="hero-piece" id="hero"><span class="hero-character" role="img" aria-label="Маленький мечник"></span></div></div></div><div class="status" id="status">Враг заранее отмечает опасные зоны. Уклонись, затем перейди в золотую область и ударь.</div><div class="action-row"><button class="dodge-btn" id="dodge-l" aria-label="Влево">←</button><button class="main-btn attack-btn" id="strike">Начать бой</button><button class="dodge-btn" id="dodge-r" aria-label="Вправо">→</button></div><button class="subtle" id="boss-help">Как сражаться?</button><button class="subtle" id="boss-skip" hidden>Продолжить в пробном режиме</button>';
+ $('#content').innerHTML='<div class="boss-ui"><div class="meter"><span>Ледяной хранитель</span><b id="boss-hp">8 / 8</b></div><div class="health">'+Array.from({length:8},()=>'<i></i>').join('')+'</div><div class="meter"><span>Здоровье</span><div class="player-hearts" id="hearts">♥ ♥ ♥ ♥</div></div></div><div class="game-frame battle" id="battle"><div class="battle-bg"></div><div class="battle-banner"><span id="boss-phase">ПРОБУЖДЕНИЕ</span><span id="boss-round">Раунд 0</span></div><div class="boss-sprite" id="boss-sprite" role="img" aria-label="Ледяной хранитель"></div><div class="arena-floor">'+[0,1,2].map((i)=>'<button class="battle-lane" data-battle="'+i+'" aria-label="Перейти на '+['левую','среднюю','правую'][i]+' сторону"><span class="lane-label">'+['ЛЕВО','ЦЕНТР','ПРАВО'][i]+'</span></button>').join('')+'<div class="hero-piece" id="hero"><span class="hero-character" role="img" aria-label="Маленький мечник"></span></div></div></div><div class="status" id="status">Враг заранее отмечает опасные зоны. Уклонись, затем перейди в золотую область и ударь.</div><div class="action-row"><button class="dodge-btn" id="dodge-l" aria-label="Влево">←</button><button class="main-btn attack-btn" id="strike">Начать бой</button><button class="dodge-btn" id="dodge-r" aria-label="Вправо">→</button></div><button class="subtle" id="boss-help">Как сражаться?</button>';
  function after(fn,ms){let id=setTimeout(fn,ms);timers.push(id);return id}
  function flash(el,cls,d){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);animationTimers.push(setTimeout(()=>el.classList.remove(cls),d))}
  function stop(){timers.forEach(clearTimeout);animationTimers.forEach(clearTimeout);timers=[];animationTimers=[];$('.battle-fx')?.remove();$('.wrap')?.classList.remove('battle-shake')}
@@ -1223,8 +1230,8 @@ function boss(){
  function move(to){if(phase==='done'||phase==='lost')return;const prev=lane;lane=Math.max(0,Math.min(2,to));$('#hero').style.left=((lane+.5)*100/3)+'%';if(prev!==lane)sfx(phase==='windup'?'dodge':'step');if(phase==='recover'&&!hitThisTurn&&lane===weak){$('#strike').classList.add('ready');status('Сейчас! Ударь по слабой руне.')}else if(phase==='recover'&&!hitThisTurn){$('#strike').classList.remove('ready');status('Перейди на золотую область для контратаки.')}}
  function clearLanes(){ $$('.battle-lane').forEach(el=>el.classList.remove('danger','impact','weak'));}
  function bossState(s){const el=$('#boss-sprite');el.classList.remove('windup','attack','exposed','hit');if(s)el.classList.add(s)}
- function lost(){stop();phase='lost';losses++;clearLanes();bossState('');$('#boss-phase').textContent='ПОРАЖЕНИЕ';$('#strike').classList.remove('ready');$('#strike').textContent='Повторить бой';$('#strike').onclick=begin;$('#boss-skip').hidden=losses<2;status('Хранитель остановил тебя. Печать позволяет попробовать снова.',false);sfx('denied');vib(90)}
- function victory(){stop();won=true;phase='done';clearLanes();bossState('defeated');$('#boss-phase').textContent='ХРАНИТЕЛЬ ПОВЕРЖЕН';$('#strike').classList.remove('ready');$('#strike').textContent='Забрать сломанную печать';$('#strike').onclick=complete;$('#boss-skip').hidden=true;status('Страж рассыпался в ледяную пыль. Последние врата открыты.');sfx('defeat');vib([55,40,90])}
+ function lost(){stop();phase='lost';losses++;clearLanes();bossState('');$('#boss-phase').textContent='ПОРАЖЕНИЕ';$('#strike').classList.remove('ready');$('#strike').textContent='Повторить бой';$('#strike').onclick=begin;status('Хранитель остановил тебя. Печать позволяет попробовать снова.',false);sfx('denied');vib(90)}
+ function victory(){stop();won=true;phase='done';clearLanes();bossState('defeated');$('#boss-phase').textContent='ХРАНИТЕЛЬ ПОВЕРЖЕН';$('#strike').classList.remove('ready');$('#strike').textContent='Забрать сломанную печать';$('#strike').onclick=complete;status('Страж рассыпался в ледяную пыль. Последние врата открыты.');sfx('defeat');vib([55,40,90])}
  function cycle(){
   if(phase==='lost'||phase==='done')return;round++;phase='windup';hitThisTurn=false;clearLanes();bossState('windup');$('#strike').classList.remove('ready');$('#boss-round').textContent='Раунд '+round+' · '+(bossHp<=2?'ЯРОСТЬ':bossHp<=4?'НАТИСК':'ПРОБУЖДЕНИЕ');$('#boss-sprite').classList.toggle('enraged',bossHp<=2);$('#boss-phase').textContent='АТАКА ЗАРЯЖАЕТСЯ';
   // As HP falls, two lanes become dangerous and windows grow shorter.
@@ -1240,8 +1247,8 @@ function boss(){
   },Math.max(700,1570-(8-bossHp)*120));
  }
  function strike(){if(phase==='idle'||phase==='lost'){begin();return}if(phase!=='recover'){if(phase!=='done')status('Печать закрыта. Сначала уклонись.',false);return}if(hitThisTurn){status('Хранитель уже получил удар. Готовься к следующей атаке.');return}if(lane!==weak){status('Слабая руна в золотой области. Перейди туда.',false);return}hitThisTurn=true;bossHp--;const tier=bossHp<=2?2:bossHp<=4?1:0;if(tier!==bossMusicPhase&&bossHp>0){bossMusicPhase=tier;syncAmbience()}health();flash($('#hero'),'strike',350);flash($('#boss-sprite'),'hit',350);$('#strike').classList.remove('ready');sfx('slash');vib([40,25,55]);status(bossHp?'Удар достиг цели!':'Печать разрушена!');if(bossHp<=0)after(victory,350)}
- function begin(){primeSfx();stop();bossMusicPhase=0;musicUnlocked=true;syncAmbience();hp=4;bossHp=8;lane=1;round=0;phase='ready';won=false;clearLanes();bossState('');$('#boss-sprite').classList.remove('defeated');health();move(1);$('#boss-skip').hidden=true;$('#strike').textContent='Удар';$('#strike').onclick=strike;cycle()}
- $$('.battle-lane').forEach(b=>b.onclick=()=>move(+b.dataset.battle));$('#dodge-l').onclick=()=>move(lane-1);$('#dodge-r').onclick=()=>move(lane+1);$('#strike').onclick=begin;$('#boss-help').onclick=()=>status('Красные участки — удар врага. После него золотая область показывает, куда перейти и где атаковать. У тебя 4 сердца, у врага 8 печатей.');$('#boss-skip').onclick=complete;health();
+ function begin(){primeSfx();stop();bossMusicPhase=0;musicUnlocked=true;syncAmbience();hp=4;bossHp=8;lane=1;round=0;phase='ready';won=false;clearLanes();bossState('');$('#boss-sprite').classList.remove('defeated');health();move(1);$('#strike').textContent='Удар';$('#strike').onclick=strike;cycle()}
+ $$('.battle-lane').forEach(b=>b.onclick=()=>move(+b.dataset.battle));$('#dodge-l').onclick=()=>move(lane-1);$('#dodge-r').onclick=()=>move(lane+1);$('#strike').onclick=begin;$('#boss-help').onclick=()=>status('Красные участки — удар врага. После него золотая область показывает, куда перейти и где атаковать. У тебя 4 сердца, у врага 8 печатей.');health();
 }
 function code(){
  let value='',hints=0,won=false;
@@ -1267,7 +1274,7 @@ function code(){
    value='';display();$('#vault').classList.remove('input');void $('#vault').offsetWidth;$('#vault').classList.add('denied');$('#vault-state').textContent='ДОСТУП ОТКЛОНЕН';status('Врата не открылись. Проверь три знака.',false);sfx('denied');vib([55,35,55]);
   }
  };
- $('#code-hint').onclick=()=>{hints++;const tips=['Первая загадка — про игру с Леоном, вторая — про GTA.','Последний владелец не разговаривает словами, но умеет мурлыкать.','Ищи конверт рядом с маленьким укрытием питомца.'];if(state.dev)tips.push('В демо без конверта: последняя цифра 2.','Код демо: 462.');status(tips[Math.min(tips.length-1,hints-1)])}
+ $('#code-hint').onclick=()=>{hints++;const tips=['Первая загадка — про игру с Леоном, вторая — про GTA.','Последний владелец не разговаривает словами, но умеет мурлыкать.','Ищи конверт рядом с маленьким укрытием питомца.'];status(tips[Math.min(tips.length-1,hints-1)])}
 
 }
 render();
