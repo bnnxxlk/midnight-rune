@@ -912,6 +912,33 @@ html[data-edge-blend="true"] body[data-chapter] .noise{
  mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);
 }
 
+
+/* Maze only: its square grid gets the actual leftover space, after reserving
+   the whole header, all controls and both system safe-area insets. */
+body[data-chapter="2"] .app[data-kind="maze"] .content{
+ display:grid;grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto auto auto auto;
+ flex:1 1 0;min-height:0;gap:6px!important;align-content:stretch;
+}
+body[data-chapter="2"] .app[data-kind="maze"] .maze-space{
+ display:grid;place-items:center;min-height:0;min-width:0;container-type:size;
+}
+body[data-chapter="2"] .app[data-kind="maze"] .maze{
+ width:min(100%,calc(var(--viewport) - 520px),345px);
+ width:min(100cqh,100cqw,345px);
+ height:auto;min-width:0;min-height:0;max-height:none;aspect-ratio:1;
+ grid-template-rows:repeat(13,minmax(0,1fr));
+ margin:0;padding:5px;gap:2px;
+}
+body[data-chapter="2"] .app[data-kind="maze"] .cell{min-height:0;aspect-ratio:auto;line-height:1}
+body[data-chapter="2"] .app[data-kind="maze"] .arrows{margin:0 auto}
+body[data-chapter="2"] .app[data-kind="maze"] .arrows button{height:44px!important;min-height:44px!important}
+body[data-chapter="2"] .app[data-kind="maze"] #status{min-height:42px}
+body[data-chapter="2"] .app[data-kind="maze"] #maze-next{min-height:46px!important}
+body[data-chapter="2"] .app[data-kind="maze"] #maze-map{min-height:35px!important}
+/* The hearts rise from the space between the chibis, below the fairy lights. */
+.chibi-stage .heart{top:43%}
+@keyframes heart-float{0%{opacity:0;transform:translate(-50%,10px) scale(.5)}20%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate(-50%,-26px) scale(1.05)}}
 </style>
 </head>
 <body data-chapter="0"><div id="app" class="app"></div>
@@ -1270,7 +1297,7 @@ function rhythm(){
 function maze(){
  const map=['#############','#S....#....B#','#####.###.###','#...#...#...#','#.#.###.###.#','#.#.#...#...#','###.#.###.#.#','#...#.#...#.#','#.###.###.#.#','#.....#...#.#','#.#####.###.#','#.......#A.E#','#############'];
  let x=1,y=1,keys=new Set,seen=new Set,moves=0,won=false,swipe=null,reveal=false,hold=0,held=0;
- $('#content').innerHTML='<div class="meter"><span>Печати <b id="maze-key">0/2</b></span><span id="moves">0 шагов</span></div><div class="game-frame maze" id="maze"></div><div class="arrows"><button data-dir="0,-1" aria-label="Вверх">↑</button><button data-dir="-1,0" aria-label="Влево">←</button><button data-dir="0,1" aria-label="Вниз">↓</button><button data-dir="1,0" aria-label="Вправо">→</button></div><div class="status" id="status">Две печати спрятаны в разных тупиках. Выход откроется после сбора обеих.</div><button class="main-btn" id="maze-next" disabled>Выйти из лабиринта</button><button class="subtle" id="maze-map">Показать полную карту</button>';
+ $('#content').innerHTML='<div class="meter"><span>Печати <b id="maze-key">0/2</b></span><span id="moves">0 шагов</span></div><div class="maze-space"><div class="game-frame maze" id="maze"></div></div><div class="arrows"><button data-dir="0,-1" aria-label="Вверх">↑</button><button data-dir="-1,0" aria-label="Влево">←</button><button data-dir="0,1" aria-label="Вниз">↓</button><button data-dir="1,0" aria-label="Вправо">→</button></div><div class="status" id="status">Две печати спрятаны в разных тупиках. Выход откроется после сбора обеих.</div><button class="main-btn" id="maze-next" disabled>Выйти из лабиринта</button><button class="subtle" id="maze-map">Показать полную карту</button>';
  function draw(){for(let j=0;j<13;j++)for(let i=0;i<13;i++)if(Math.abs(i-x)+Math.abs(j-y)<=3)seen.add(i+','+j);$('#maze').innerHTML=map.map((row,j)=>[...row].map((v,i)=>{let visible=reveal||seen.has(i+','+j), cls='cell'+(!visible?' fog':v==='#'?' wall':v==='E'?' exit':(v==='A'||v==='B')&&!keys.has(v)?' key':'')+(i===x&&j===y?' player':'');let symbol=i===x&&j===y?'✦':!visible?'':(v==='A'||v==='B')&&!keys.has(v)?'ᛞ':v==='E'?'◇':'';return '<div class="'+cls+'" data-xy="'+i+','+j+'">'+symbol+'</div>'}).join('')).join('')}
  function move(dx,dy){if(won)return;let nx=x+dx,ny=y+dy;if(!map[ny]||map[ny][nx]==='#'||!map[ny][nx]){return;}x=nx;y=ny;moves++;$('#moves').textContent=moves+' шагов';const v=map[y][x];if((v==='A'||v==='B')&&!keys.has(v)){keys.add(v);$('#maze-key').textContent=keys.size+'/2';status(keys.size===2?'Обе печати найдены. Ищи выход.':'Найдена первая руна. Впереди еще одна.');}if(v==='E'){if(keys.size===2){won=true;$('#maze-next').disabled=false;status('Из лабиринта найден выход.');stopHold()}else status('Врата запечатаны. Нужно найти обе руны.',false)}draw()}
  function stopHold(){clearTimeout(hold);clearInterval(held);hold=held=0}
